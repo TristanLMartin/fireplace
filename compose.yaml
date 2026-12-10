@@ -1,0 +1,35 @@
+name: fireplace
+services:
+  fireplace:
+    build: .
+    image: fireplace:local
+    container_name: fireplace
+    init: true
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ${MEDIA_DIR:-./media}:/media:ro
+    tmpfs:
+      - /hls:size=256m,uid=1000,gid=1000
+    read_only: true
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8925}:8080"
+    mem_limit: 768m   # the one-time logo grab decodes a full frame from a large file
+    cpus: 1           # stream copy needs very little; raise it for ENCODE=live
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    networks:
+      - jellyfin
+
+networks:
+  jellyfin:
+    name: ${JELLYFIN_NETWORK:-jellyfin_default}
+    external: true

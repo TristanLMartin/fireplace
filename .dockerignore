@@ -1,0 +1,10 @@
+.env
+.env.*
+media/
+*.mp4
+*.mkv
+*.mov
+*.webm
+__pycache__/
+test_fireplace.py
+.git
